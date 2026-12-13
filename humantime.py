@@ -11,12 +11,12 @@ _PART = re.compile(r"(\d+)([dhms])")
 def parse_duration(text: str) -> int:
     raw = (text or "").strip()
     if not raw or not _RE.fullmatch(raw):
-        raise ValueError(f"无法解析时长: {text}")
+        raise ValueError(f"cannot parse duration: {text}")
     total = 0
     seen: set[str] = set()
     for number, unit in _PART.findall(raw):
         if unit in seen:
-            raise ValueError(f"单位重复: {unit}")
+            raise ValueError(f"duplicate unit: {unit}")
         seen.add(unit)
         total += int(number) * _UNIT[unit]
     return total
@@ -24,7 +24,7 @@ def parse_duration(text: str) -> int:
 
 def format_duration(seconds: int) -> str:
     if seconds < 0:
-        raise ValueError("时长不能为负")
+        raise ValueError("duration must be non-negative")
     if seconds == 0:
         return "0s"
     parts = []
@@ -42,7 +42,7 @@ def shorter_than(left: str, right: str) -> bool:
 
 def longest(*texts: str) -> str:
     if not texts:
-        raise ValueError("至少一段时长")
+        raise ValueError("at least one duration is required")
     return format_duration(max(parse_duration(text) for text in texts))
 
 
@@ -52,7 +52,7 @@ def same_duration(left: str, right: str) -> bool:
 
 def shortest(*texts: str) -> str:
     if not texts:
-        raise ValueError("至少一段时长")
+        raise ValueError("at least one duration is required")
     return format_duration(min(parse_duration(text) for text in texts))
 
 
@@ -74,34 +74,34 @@ def has_unit(text: str, unit: str) -> bool:
     raw = (text or "").strip()
     parse_duration(raw)
     if unit not in "dhms" or len(unit) != 1:
-        raise ValueError("单位只能是 d h m s")
+        raise ValueError("unit must be one of d, h, m, s")
     return any(found == unit for _, found in _PART.findall(raw))
 
 
 def under(text: str, seconds: int) -> bool:
     if seconds < 0:
-        raise ValueError("上限不能为负")
+        raise ValueError("limit must be non-negative")
     return parse_duration(text) < seconds
 
 
 def over(text: str, seconds: int) -> bool:
     if seconds < 0:
-        raise ValueError("下限不能为负")
+        raise ValueError("minimum must be non-negative")
     return parse_duration(text) > seconds
 
 
 def add_durations(*texts: str) -> str:
     if not texts:
-        raise ValueError("至少一段时长")
+        raise ValueError("at least one duration is required")
     return format_duration(sum(parse_duration(text) for text in texts))
 
 def at_least(text: str, seconds: int) -> bool:
     if seconds < 0:
-        raise ValueError("下限不能为负")
+        raise ValueError("minimum must be non-negative")
     return parse_duration(text) >= seconds
 
 def within_span(text: str, low: int, high: int) -> bool:
     if low < 0 or high < low:
-        raise ValueError("区间不合法")
+        raise ValueError("invalid range")
     got = parse_duration(text)
     return low <= got <= high
