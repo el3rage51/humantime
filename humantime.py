@@ -105,3 +105,6 @@ def within_span(text: str, low: int, high: int) -> bool:
         raise ValueError("invalid range")
     got = parse_duration(text)
     return low <= got <= high
+
+def exact_seconds(text: str, seconds: int) -> bool:
+    return parse_duration(text) == seconds
